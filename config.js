@@ -4,7 +4,7 @@
  */
 window.CLAVE_CONFIG = {
   // Ejemplo: 'https://script.google.com/macros/s/AKfycb.../exec'
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyFlCi8PzLWasxGEAfYAO-IBWhtwg20xZpTGTht25lXomOxlKyt1BmHi7-9m4FHYTQc/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyLjhVsSQGt5NyJZ9t4HqpcGK4uP4JKRlAdv8k65mIFes2hnKBEfWV5DdzhRd9uAnxG1Q/exec',
 
   // Intervalo de auto-actualización en milisegundos (15 segundos por defecto)
   POLL_INTERVAL_MS: 15000,
