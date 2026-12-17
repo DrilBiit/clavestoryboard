@@ -10,7 +10,7 @@
  *    - Quién tiene acceso: Cualquier persona
  */
 
-const DRIVE_FOLDER_ID = 'REEMPLAZAR_CON_TU_FOLDER_ID';
+const DRIVE_FOLDER_ID = '1FkH--NTixA4S0mQaqZCg31LNx2PbCXre';
 
 const COLLECTIONS = ['storyboard', 'metas', 'eventos', 'clientes', 'referencias'];
 
@@ -213,7 +213,7 @@ function seedIfEmpty_(seedData) {
 }
 
 function getTargetFolder_() {
-  if (DRIVE_FOLDER_ID && DRIVE_FOLDER_ID !== 'REEMPLAZAR_CON_TU_FOLDER_ID') {
+  if (DRIVE_FOLDER_ID && DRIVE_FOLDER_ID !== '1FkH--NTixA4S0mQaqZCg31LNx2PbCXre') {
     return DriveApp.getFolderById(DRIVE_FOLDER_ID);
   }
   return DriveApp.getRootFolder();
