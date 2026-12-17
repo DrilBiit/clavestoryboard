@@ -1,1905 +1,558 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLAVE — Hub de Agencia Creativa</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            clave: {
-              bg: '#0d0d12',
-              surface: '#16161f',
-              card: '#1e1e2a',
-              border: '#2a2a38',
-              violet: '#7c3aed',
-              violetLight: '#8b5cf6',
-              yellow: '#facc15',
-              yellowDark: '#eab308',
-              text: '#f3f4f6',
-              muted: '#9ca3af'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Space Grotesk', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Google Fonts: Inter & Space Grotesk -->
+  <title>CLAVE Hub — Estudio Creativo</title>
+  <link rel="icon" type="image/svg+xml" href="./logotipo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Favicon SVG geométrico CLAVE -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 96' fill='%239D4EFF'%3E%3Cpolygon points='28,0 80,0 80,24 36,24 22,38 22,58 36,72 80,72 80,96 28,96 0,68 0,28'/%3E%3Crect x='56' y='36' width='24' height='24'/%3E%3Crect x='86' y='0' width='24' height='24'/%3E%3Crect x='86' y='72' width='24' height='24'/%3E%3C/svg%3E" />
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <style>
-    /* Estilos base y scrollbar elegante */
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      background-color: #0d0d12;
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, sans-serif;
-      overflow-x: hidden;
-    }
-    h1, h2, h3, .font-display {
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0d0d12;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2a2a38;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #7c3aed;
-    }
-
-    /* Animaciones suaves */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(24px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .animate-toast {
-      animation: slideInRight 0.25s ease-out forwards;
-    }
-
-    /* Drag & drop feedback */
-    .kanban-card {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .kanban-card:hover {
-      border-color: #7c3aed88;
-      box-shadow: 0 8px 24px -8px rgba(124, 58, 237, 0.25);
-    }
-    .kanban-card.dragging {
-      opacity: 0.45;
-      transform: rotate(1.5deg) scale(0.98);
-    }
-    .kanban-column.drag-over {
-      background-color: rgba(124, 58, 237, 0.08);
-      border-color: #7c3aed;
-    }
-    .dropzone-active {
-      border-color: #facc15 !important;
-      background-color: rgba(250, 204, 21, 0.08) !important;
-    }
-
-    /* Utilidad line-clamp */
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="bg-clave-bg text-clave-text min-h-screen flex flex-col">
+<body>
+  <div id="app" class="app-shell">
+    <!-- Backdrop móvil -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-  <!-- Contenedor principal -->
-  <div class="flex flex-1 min-h-screen relative">
-
-    <!-- Overlay móvil para sidebar -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-sm" onclick="toggleSidebar(false)"></div>
-
-    <!-- BARRA LATERAL IZQUIERDA (Fija en desktop, colapsable en móvil) -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-clave-surface border-r border-clave-border flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
-      <!-- Logo CLAVE -->
-      <div class="h-16 px-5 flex items-center justify-between border-b border-clave-border">
-        <div class="flex items-center gap-3 cursor-pointer" onclick="switchSection('pizarra')">
-          <!-- Isotipo SVG geométrico oficial de CLAVE -->
-          <svg class="w-9 h-8 shrink-0" viewBox="0 0 110 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo CLAVE">
-            <polygon points="28,0 80,0 80,24 36,24 22,38 22,58 36,72 80,72 80,96 28,96 0,68 0,28" fill="#9D4EFF"/>
-            <rect x="56" y="36" width="24" height="24" fill="#9D4EFF"/>
-            <rect x="86" y="0" width="24" height="24" fill="#9D4EFF"/>
-            <rect x="86" y="72" width="24" height="24" fill="#9D4EFF"/>
-          </svg>
-          <div>
-            <div class="font-display font-bold text-lg tracking-wider text-white leading-none">CLAVE</div>
-            <div class="text-[10px] uppercase tracking-[0.2em] text-clave-yellow font-semibold mt-1">Agencia Creativa</div>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="./logotipo.svg" alt="CLAVE Isotipo" class="brand-svg" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">CLAVE</span>
+            <span class="brand-sub">Hub Creativo</span>
           </div>
         </div>
-        <button class="lg:hidden text-clave-muted hover:text-white p-1.5" onclick="toggleSidebar(false)" aria-label="Cerrar menú">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Cerrar menú">
+          ✕
         </button>
       </div>
 
-      <!-- Navegación principal -->
-      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
-        <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Espacio de Trabajo</div>
-
-        <button data-nav="pizarra" onclick="switchSection('pizarra')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-clave-violet/15 text-white border border-clave-violet/40">
-          <i class="fa-solid fa-table-columns w-5 text-center text-clave-violetLight"></i>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="pizarra" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+          </span>
           <span>Pizarra / Storyboard</span>
-          <span id="badge-pizarra" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-clave-card text-clave-muted">0</span>
         </button>
 
-        <button data-nav="metas" onclick="switchSection('metas')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-clave-muted hover:text-white hover:bg-clave-card border border-transparent">
-          <i class="fa-solid fa-bullseye w-5 text-center"></i>
+        <button class="nav-item" data-section="metas" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+          </span>
           <span>Metas y Objetivos</span>
-          <span id="badge-metas" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-clave-card text-clave-muted">0</span>
         </button>
 
-        <button data-nav="calendario" onclick="switchSection('calendario')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-clave-muted hover:text-white hover:bg-clave-card border border-transparent">
-          <i class="fa-regular fa-calendar-days w-5 text-center"></i>
+        <button class="nav-item" data-section="calendario" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
           <span>Calendario</span>
-          <span id="badge-calendario" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-clave-card text-clave-muted">0</span>
         </button>
 
-        <button data-nav="clientes" onclick="switchSection('clientes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-clave-muted hover:text-white hover:bg-clave-card border border-transparent">
-          <i class="fa-solid fa-briefcase w-5 text-center"></i>
+        <button class="nav-item" data-section="clientes" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
           <span>Clientes</span>
-          <span id="badge-clientes" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-clave-card text-clave-muted">0</span>
         </button>
 
-        <button data-nav="referencias" onclick="switchSection('referencias')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-clave-muted hover:text-white hover:bg-clave-card border border-transparent">
-          <i class="fa-solid fa-photo-film w-5 text-center"></i>
+        <button class="nav-item" data-section="referencias" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
           <span>Referencias y Archivos</span>
-          <span id="badge-referencias" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-clave-card text-clave-muted">0</span>
         </button>
       </nav>
 
-      <!-- Estado de sincronización y usuario en footer de sidebar -->
-      <div class="p-4 border-t border-clave-border space-y-3">
-        <div class="bg-clave-card rounded-xl p-3 border border-clave-border">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-medium text-white flex items-center gap-2">
-              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="sync-label">Conectado</span>
-            </span>
-            <button onclick="openShareModal()" class="text-[11px] text-clave-yellow hover:underline font-medium">Equipo</button>
-          </div>
-          <p id="sync-sub" class="text-[11px] text-clave-muted leading-snug">Guardado automático activo en el espacio compartido.</p>
-        </div>
-
-        <button onclick="resetDemoDataPrompt()" class="w-full text-[11px] text-clave-muted hover:text-white py-1.5 rounded-lg hover:bg-clave-card transition-colors flex items-center justify-center gap-2">
-          <i class="fa-solid fa-rotate-left"></i>
-          <span>Restaurar datos de ejemplo</span>
+      <div class="sidebar-footer">
+        <button id="open-share-btn" class="share-trigger-btn" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </span>
+          <span>Compartir / Equipo</span>
         </button>
+        <div class="sync-pill" id="sidebar-sync-pill" title="Estado de sincronización">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Modo local</span>
+        </div>
       </div>
     </aside>
 
-    <!-- ÁREA PRINCIPAL -->
-    <div class="flex-1 flex flex-col min-w-0">
-
-      <!-- HEADER SUPERIOR -->
-      <header class="sticky top-0 z-20 h-16 bg-clave-bg/90 backdrop-blur-md border-b border-clave-border px-4 sm:px-6 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <button class="lg:hidden p-2 rounded-lg bg-clave-card border border-clave-border text-clave-text hover:border-clave-violet" onclick="toggleSidebar(true)" aria-label="Abrir menú">
-            <i class="fa-solid fa-bars"></i>
+    <!-- Contenido principal -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Abrir menú">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <div class="truncate">
-            <h1 id="header-title" class="font-display font-bold text-lg sm:text-xl text-white truncate">Pizarra / Storyboard</h1>
-            <p id="header-subtitle" class="text-xs text-clave-muted hidden sm:block truncate">Organizá ideas, reels, carruseles y podcasts arrastrando tarjetas entre etapas.</p>
+          <div>
+            <h1 id="page-title" class="page-title">Pizarra / Storyboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Flujo de producción de piezas creativas</p>
           </div>
         </div>
 
-        <!-- Acciones derecha -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Avatares del equipo -->
-          <div class="hidden md:flex items-center -space-x-2 mr-1 cursor-pointer" onclick="openShareModal()" title="Ver equipo conectado">
-            <div class="w-8 h-8 rounded-full bg-clave-violet text-white text-xs font-bold flex items-center justify-center border-2 border-clave-bg">CL</div>
-            <div class="w-8 h-8 rounded-full bg-clave-yellow text-clave-bg text-xs font-bold flex items-center justify-center border-2 border-clave-bg">ED</div>
-            <div class="w-8 h-8 rounded-full bg-emerald-500 text-clave-bg text-xs font-bold flex items-center justify-center border-2 border-clave-bg">CM</div>
-          </div>
-
-          <button onclick="openShareModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-clave-card border border-clave-border hover:border-clave-yellow/60 text-xs sm:text-sm font-medium text-white transition-all">
-            <i class="fa-solid fa-share-nodes text-clave-yellow"></i>
-            <span class="hidden sm:inline">Compartir</span>
+        <div class="topbar-right">
+          <button id="topbar-sync-btn" class="sync-status-btn" type="button" title="Ver estado de sincronización y compartir">
+            <span class="sync-dot"></span>
+            <span id="topbar-sync-text">Modo local</span>
           </button>
-
-          <button id="sync-btn" onclick="manualSync()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-clave-violet hover:bg-clave-violetLight text-xs sm:text-sm font-semibold text-white transition-all shadow-lg shadow-clave-violet/25">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span class="hidden sm:inline">Sincronizado</span>
+          <button id="primary-action-btn" class="btn btn-primary" type="button">
+            + Nueva pieza
           </button>
         </div>
       </header>
 
-      <!-- CONTENIDO DINÁMICO DE LAS 5 SECCIONES -->
-      <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
-
-        <!-- =========================================
-             1. SECCIÓN: PIZARRA / STORYBOARD (KANBAN)
-        ========================================== -->
-        <section id="section-pizarra" class="space-y-5 animate-fade-in">
-          <!-- Barra de herramientas y filtros -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-clave-surface p-3.5 rounded-2xl border border-clave-border">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-clave-muted text-xs"></i>
-                <input id="filter-kanban-search" type="text" placeholder="Buscar idea o guion..." oninput="renderKanban()" class="bg-clave-card border border-clave-border rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder-clave-muted focus:outline-none focus:border-clave-violet w-44 sm:w-56" />
-              </div>
-
-              <select id="filter-kanban-client" onchange="renderKanban()" class="bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-clave-violet">
+      <main class="main-content">
+        <!-- SECCIÓN 1: PIZARRA / STORYBOARD -->
+        <section id="section-pizarra" class="view-section active">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="kanban-search" type="search" placeholder="Buscar por título, responsable o guion..." />
+            </div>
+            <div class="filter-group">
+              <select id="kanban-filter-client" class="select-input" aria-label="Filtrar por cliente">
                 <option value="">Todos los clientes</option>
               </select>
-
-              <select id="filter-kanban-type" onchange="renderKanban()" class="bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-clave-violet">
+              <select id="kanban-filter-format" class="select-input" aria-label="Filtrar por formato">
                 <option value="">Todos los formatos</option>
                 <option value="Reel">Reel</option>
                 <option value="Carrusel">Carrusel</option>
                 <option value="Podcast">Podcast</option>
-                <option value="Story">Story</option>
-                <option value="YouTube">YouTube</option>
+                <option value="Motion Graphics">Motion Graphics</option>
+                <option value="Otro">Otro</option>
               </select>
+              <button id="kanban-clear-filters" class="btn btn-ghost" type="button">Limpiar</button>
             </div>
-
-            <button onclick="openCardModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm transition-all shadow-lg shadow-clave-yellow/15 shrink-0">
-              <i class="fa-solid fa-plus"></i>
-              <span>Nueva Idea / Tarjeta</span>
-            </button>
           </div>
 
-          <!-- Columnas Kanban -->
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-            <!-- Ideas / Backlog -->
-            <div class="kanban-column bg-clave-surface rounded-2xl border border-clave-border p-3.5 min-h-[420px] flex flex-col" data-status="ideas" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'ideas')">
-              <div class="flex items-center justify-between mb-3 px-1">
-                <h2 class="font-display font-semibold text-sm flex items-center gap-2">
-                  <span>💡 Ideas / Backlog</span>
-                </h2>
-                <span id="count-ideas" class="text-xs px-2 py-0.5 rounded-full bg-clave-card text-clave-yellow font-semibold">0</span>
-              </div>
-              <div id="col-ideas" class="space-y-3 flex-1"></div>
-              <button onclick="openCardModal('ideas')" class="mt-3 w-full py-2 rounded-xl border border-dashed border-clave-border text-xs text-clave-muted hover:text-white hover:border-clave-violet transition-colors flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-plus"></i> Agregar aquí
-              </button>
-            </div>
+          <div id="kanban-board" class="kanban-board">
+            <!-- Columnas renderizadas por app.js -->
+          </div>
+        </section>
 
-            <!-- En Producción -->
-            <div class="kanban-column bg-clave-surface rounded-2xl border border-clave-border p-3.5 min-h-[420px] flex flex-col" data-status="produccion" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'produccion')">
-              <div class="flex items-center justify-between mb-3 px-1">
-                <h2 class="font-display font-semibold text-sm flex items-center gap-2">
-                  <span>🎬 En Producción</span>
-                </h2>
-                <span id="count-produccion" class="text-xs px-2 py-0.5 rounded-full bg-clave-card text-clave-violetLight font-semibold">0</span>
-              </div>
-              <div id="col-produccion" class="space-y-3 flex-1"></div>
-              <button onclick="openCardModal('produccion')" class="mt-3 w-full py-2 rounded-xl border border-dashed border-clave-border text-xs text-clave-muted hover:text-white hover:border-clave-violet transition-colors flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-plus"></i> Agregar aquí
-              </button>
+        <!-- SECCIÓN 2: METAS Y OBJETIVOS -->
+        <section id="section-metas" class="view-section">
+          <div class="toolbar">
+            <div class="segmented-tabs" id="goals-period-tabs" role="tablist">
+              <button class="tab-btn active" data-period="todas" type="button">Todas</button>
+              <button class="tab-btn" data-period="Semanal" type="button">Semanales</button>
+              <button class="tab-btn" data-period="Mensual" type="button">Mensuales</button>
+              <button class="tab-btn" data-period="Trimestral" type="button">Trimestrales</button>
             </div>
+            <div id="goals-summary" class="goals-summary"></div>
+          </div>
 
-            <!-- En Revisión -->
-            <div class="kanban-column bg-clave-surface rounded-2xl border border-clave-border p-3.5 min-h-[420px] flex flex-col" data-status="revision" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'revision')">
-              <div class="flex items-center justify-between mb-3 px-1">
-                <h2 class="font-display font-semibold text-sm flex items-center gap-2">
-                  <span>👀 En Revisión</span>
-                </h2>
-                <span id="count-revision" class="text-xs px-2 py-0.5 rounded-full bg-clave-card text-amber-400 font-semibold">0</span>
-              </div>
-              <div id="col-revision" class="space-y-3 flex-1"></div>
-              <button onclick="openCardModal('revision')" class="mt-3 w-full py-2 rounded-xl border border-dashed border-clave-border text-xs text-clave-muted hover:text-white hover:border-clave-violet transition-colors flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-plus"></i> Agregar aquí
-              </button>
+          <div id="goals-grid" class="goals-grid">
+            <!-- Metas renderizadas por app.js -->
+          </div>
+        </section>
+
+        <!-- SECCIÓN 3: CALENDARIO -->
+        <section id="section-calendario" class="view-section">
+          <div class="toolbar calendar-toolbar">
+            <div class="calendar-nav">
+              <button id="cal-prev-btn" class="btn btn-ghost" type="button" aria-label="Mes anterior">◀</button>
+              <h2 id="cal-month-label" class="calendar-month-title">Diciembre 2026</h2>
+              <button id="cal-next-btn" class="btn btn-ghost" type="button" aria-label="Mes siguiente">▶</button>
+              <button id="cal-today-btn" class="btn btn-secondary" type="button">Hoy</button>
             </div>
+            <div class="calendar-legend">
+              <span class="legend-item"><i class="dot dot-grabacion"></i>Grabación</span>
+              <span class="legend-item"><i class="dot dot-entrega"></i>Entrega</span>
+              <span class="legend-item"><i class="dot dot-publicacion"></i>Publicación</span>
+              <span class="legend-item"><i class="dot dot-reunion"></i>Reunión</span>
+            </div>
+          </div>
 
-            <!-- Publicado / Listo -->
-            <div class="kanban-column bg-clave-surface rounded-2xl border border-clave-border p-3.5 min-h-[420px] flex flex-col" data-status="publicado" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'publicado')">
-              <div class="flex items-center justify-between mb-3 px-1">
-                <h2 class="font-display font-semibold text-sm flex items-center gap-2">
-                  <span>✅ Publicado / Listo</span>
-                </h2>
-                <span id="count-publicado" class="text-xs px-2 py-0.5 rounded-full bg-clave-card text-emerald-400 font-semibold">0</span>
-              </div>
-              <div id="col-publicado" class="space-y-3 flex-1"></div>
-              <button onclick="openCardModal('publicado')" class="mt-3 w-full py-2 rounded-xl border border-dashed border-clave-border text-xs text-clave-muted hover:text-white hover:border-clave-violet transition-colors flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-plus"></i> Agregar aquí
-              </button>
+          <div class="calendar-wrapper">
+            <div class="calendar-weekdays">
+              <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+            </div>
+            <div id="calendar-grid" class="calendar-grid">
+              <!-- Celdas del mes renderizadas por app.js -->
             </div>
           </div>
         </section>
 
-        <!-- =========================================
-             2. SECCIÓN: METAS Y OBJETIVOS (OKRs)
-        ========================================== -->
-        <section id="section-metas" class="hidden space-y-5 animate-fade-in">
-          <!-- Resumen superior -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-clave-surface border border-clave-border rounded-2xl p-4 flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-clave-violet/20 text-clave-violetLight flex items-center justify-center text-xl">
-                <i class="fa-solid fa-bullseye"></i>
-              </div>
-              <div>
-                <div class="text-xs text-clave-muted">Objetivos Activos</div>
-                <div id="kpi-total-goals" class="font-display text-2xl font-bold text-white">0</div>
-              </div>
+        <!-- SECCIÓN 4: CLIENTES -->
+        <section id="section-clientes" class="view-section">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="clients-search" type="search" placeholder="Buscar cliente o servicio..." />
             </div>
-            <div class="bg-clave-surface border border-clave-border rounded-2xl p-4 flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-clave-yellow/20 text-clave-yellow flex items-center justify-center text-xl">
-                <i class="fa-solid fa-chart-line"></i>
-              </div>
-              <div>
-                <div class="text-xs text-clave-muted">Progreso General</div>
-                <div id="kpi-avg-progress" class="font-display text-2xl font-bold text-white">0%</div>
-              </div>
-            </div>
-            <div class="bg-clave-surface border border-clave-border rounded-2xl p-4 flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs text-clave-muted">Nueva Meta</div>
-                <div class="text-sm font-medium text-white">Definí un objetivo claro</div>
-              </div>
-              <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm transition-all shrink-0">
-                <i class="fa-solid fa-plus mr-1"></i> Objetivo
-              </button>
-            </div>
-          </div>
-
-          <!-- Lista de objetivos -->
-          <div id="goals-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- =========================================
-             3. SECCIÓN: CALENDARIO
-        ========================================== -->
-        <section id="section-calendario" class="hidden space-y-5 animate-fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-clave-surface p-4 rounded-2xl border border-clave-border">
-            <div class="flex items-center gap-3">
-              <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-clave-card border border-clave-border hover:border-clave-violet flex items-center justify-center text-white">
-                <i class="fa-solid fa-chevron-left"></i>
-              </button>
-              <h2 id="calendar-month-label" class="font-display font-bold text-lg text-white min-w-[160px] text-center capitalize">Diciembre 2026</h2>
-              <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-clave-card border border-clave-border hover:border-clave-violet flex items-center justify-center text-white">
-                <i class="fa-solid fa-chevron-right"></i>
-              </button>
-              <button onclick="goToToday()" class="px-3 py-1.5 rounded-lg bg-clave-card border border-clave-border hover:border-clave-yellow text-xs font-medium text-white">Hoy</button>
-            </div>
-
-            <button onclick="openEventModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm transition-all">
-              <i class="fa-solid fa-plus"></i>
-              <span>Nuevo Evento / Entrega</span>
-            </button>
-          </div>
-
-          <!-- Cuadrícula calendario -->
-          <div class="bg-clave-surface rounded-2xl border border-clave-border overflow-hidden">
-            <div class="grid grid-cols-7 border-b border-clave-border bg-clave-card/60">
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Lun</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Mar</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Mié</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Jue</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Vie</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Sáb</div>
-              <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-clave-muted">Dom</div>
-            </div>
-            <div id="calendar-grid" class="grid grid-cols-7"></div>
-          </div>
-
-          <!-- Leyenda -->
-          <div class="flex flex-wrap items-center gap-4 text-xs text-clave-muted px-1">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-clave-violet"></span> Grabación</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-clave-yellow"></span> Entrega / Edición</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Publicación</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Reunión</span>
-          </div>
-        </section>
-
-        <!-- =========================================
-             4. SECCIÓN: CLIENTES
-        ========================================== -->
-        <section id="section-clientes" class="hidden space-y-5 animate-fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-clave-surface p-3.5 rounded-2xl border border-clave-border">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-clave-muted text-xs"></i>
-                <input id="filter-clients-search" type="text" placeholder="Buscar cliente..." oninput="renderClients()" class="bg-clave-card border border-clave-border rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder-clave-muted focus:outline-none focus:border-clave-violet w-48 sm:w-64" />
-              </div>
-              <select id="filter-clients-status" onchange="renderClients()" class="bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-clave-violet">
+            <div class="filter-group">
+              <select id="clients-filter-status" class="select-input" aria-label="Filtrar por estado">
                 <option value="">Todos los estados</option>
                 <option value="Activo">Activo</option>
-                <option value="En Onboarding">En Onboarding</option>
+                <option value="Prospecto">Prospecto</option>
                 <option value="Pausado">Pausado</option>
               </select>
             </div>
-            <button onclick="openClientModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm transition-all">
-              <i class="fa-solid fa-plus"></i>
-              <span>Nuevo Cliente</span>
-            </button>
           </div>
 
-          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          <div id="clients-grid" class="clients-grid">
+            <!-- Tarjetas de clientes renderizadas por app.js -->
+          </div>
         </section>
 
-        <!-- =========================================
-             5. SECCIÓN: BANCO DE REFERENCIAS Y ARCHIVOS
-        ========================================== -->
-        <section id="section-referencias" class="hidden space-y-5 animate-fade-in">
-          <!-- Zona de carga drag & drop + filtros -->
-          <div class="bg-clave-surface rounded-2xl border border-clave-border p-4 space-y-4">
-            <div id="ref-dropzone" class="border-2 border-dashed border-clave-border rounded-2xl p-6 text-center transition-all cursor-pointer hover:border-clave-violet" onclick="document.getElementById('ref-file-input').click()">
-              <input id="ref-file-input" type="file" class="hidden" accept="image/*,video/*,.pdf,.json,.txt" onchange="handleRefFileSelect(event)" />
-              <div class="w-12 h-12 rounded-2xl bg-clave-violet/15 text-clave-violetLight flex items-center justify-center mx-auto mb-3 text-xl">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
+        <!-- SECCIÓN 5: BANCO DE REFERENCIAS Y ARCHIVOS -->
+        <section id="section-referencias" class="view-section">
+          <div class="refs-top-grid">
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Subir archivos">
+              <input id="file-input" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.txt" />
+              <div class="dropzone-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </div>
-              <p class="text-sm font-semibold text-white">Arrastrá y soltá un archivo aquí o hacé clic para subir</p>
-              <p class="text-xs text-clave-muted mt-1">Imágenes, capturas, videos cortos, PDFs, guiones (.txt/.json)</p>
+              <div class="dropzone-text">
+                <strong>Arrastra archivos aquí o haz clic para subir</strong>
+                <span>Imágenes, videos livianos, PDFs o documentos (máx. 12 MB)</span>
+              </div>
+              <button id="select-files-btn" class="btn btn-secondary" type="button">Seleccionar archivos</button>
             </div>
 
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <div class="relative">
-                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-clave-muted text-xs"></i>
-                  <input id="filter-ref-search" type="text" placeholder="Buscar referencia..." oninput="renderReferences()" class="bg-clave-card border border-clave-border rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm text-white placeholder-clave-muted focus:outline-none focus:border-clave-violet w-44 sm:w-56" />
+            <div class="quick-link-card">
+              <h3>Guardar link de referencia</h3>
+              <form id="quick-link-form" class="quick-link-form" novalidate>
+                <input id="ref-link-title" type="text" placeholder="Título (ej. Transición Reel Apple)" required />
+                <input id="ref-link-url" type="url" placeholder="https://..." required />
+                <div class="quick-link-row">
+                  <select id="ref-link-category" class="select-input">
+                    <option value="Reel / Video">Reel / Video</option>
+                    <option value="Diseño / Moodboard">Diseño / Moodboard</option>
+                    <option value="Drive / Carpeta">Drive / Carpeta</option>
+                    <option value="Artículo / Otro">Artículo / Otro</option>
+                  </select>
+                  <input id="ref-link-tags" type="text" placeholder="Etiquetas (coma)" />
                 </div>
-                <select id="filter-ref-cat" onchange="renderReferences()" class="bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-clave-violet">
-                  <option value="">Todas las categorías</option>
-                  <option value="Transición">Transición</option>
-                  <option value="Gancho">Gancho</option>
-                  <option value="Motion Graphics">Motion Graphics</option>
-                  <option value="Audio/SFX">Audio/SFX</option>
-                  <option value="Estética/Color">Estética/Color</option>
-                  <option value="Guion">Guion</option>
-                </select>
-                <select id="filter-ref-client" onchange="renderReferences()" class="bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-clave-violet">
-                  <option value="">Todos los clientes</option>
-                </select>
-              </div>
-              <button onclick="openRefModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm transition-all">
-                <i class="fa-solid fa-link"></i>
-                <span>Agregar Link / Referencia</span>
-              </button>
+                <div class="form-error" id="quick-link-error"></div>
+                <button class="btn btn-primary" type="submit">Guardar enlace</button>
+              </form>
             </div>
           </div>
 
-          <!-- Galería -->
-          <div id="refs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-        </section>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="refs-search" type="search" placeholder="Buscar por título, etiqueta o archivo..." />
+            </div>
+            <div class="filter-group">
+              <select id="refs-filter-type" class="select-input" aria-label="Filtrar por tipo">
+                <option value="">Archivos y enlaces</option>
+                <option value="file">Solo archivos</option>
+                <option value="link">Solo enlaces</option>
+              </select>
+              <select id="refs-filter-category" class="select-input" aria-label="Filtrar por categoría">
+                <option value="">Todas las categorías</option>
+                <option value="Archivo">Archivo</option>
+                <option value="Reel / Video">Reel / Video</option>
+                <option value="Diseño / Moodboard">Diseño / Moodboard</option>
+                <option value="Drive / Carpeta">Drive / Carpeta</option>
+                <option value="Artículo / Otro">Artículo / Otro</option>
+              </select>
+            </div>
+          </div>
 
+          <div id="refs-grid" class="refs-grid">
+            <!-- Referencias y archivos renderizados por app.js -->
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
-  <!-- =========================================
-       MODALES
-  ========================================== -->
-
-  <!-- Modal Tarjeta Kanban -->
-  <div id="modal-card" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border sticky top-0 bg-clave-surface z-10">
-        <h3 id="modal-card-title" class="font-display font-bold text-lg text-white">Nueva Idea / Tarjeta</h3>
-        <button onclick="closeModal('modal-card')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL: PIZARRA / STORYBOARD -->
+  <div id="modal-card" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-card-title">
+      <div class="modal-header">
+        <h2 id="modal-card-title">Nueva pieza</h2>
+        <button class="icon-btn modal-close" data-close="modal-card" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <form id="form-card" class="p-6 space-y-4" onsubmit="saveCard(event)">
+      <form id="form-card" class="modal-body" novalidate>
         <input type="hidden" id="card-id" />
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Título de la pieza *</label>
-          <input id="card-title" type="text" required placeholder="Ej: Reel 3 errores al editar con CapCut" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Estado / Columna</label>
-            <select id="card-status" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
-              <option value="ideas">💡 Ideas / Backlog</option>
-              <option value="produccion">🎬 En Producción</option>
-              <option value="revision">👀 En Revisión</option>
-              <option value="publicado">✅ Publicado / Listo</option>
-            </select>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="card-title">Título *</label>
+            <input id="card-title" type="text" placeholder="Ej. Reel lanzamiento colección verano" required />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Cliente</label>
-            <select id="card-client" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></select>
+          <div class="form-field">
+            <label for="card-client">Cliente</label>
+            <select id="card-client" class="select-input"></select>
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Formato</label>
-            <select id="card-type" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
+          <div class="form-field">
+            <label for="card-format">Formato</label>
+            <select id="card-format" class="select-input">
               <option value="Reel">Reel</option>
               <option value="Carrusel">Carrusel</option>
               <option value="Podcast">Podcast</option>
-              <option value="Story">Story</option>
-              <option value="YouTube">YouTube</option>
+              <option value="Motion Graphics">Motion Graphics</option>
+              <option value="Otro">Otro</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Prioridad</label>
-            <select id="card-priority" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
+          <div class="form-field">
+            <label for="card-status">Columna / Estado</label>
+            <select id="card-status" class="select-input">
+              <option value="idea">Idea</option>
+              <option value="produccion">En producción / Edición</option>
+              <option value="revision">Revisión</option>
+              <option value="listo">Listo / Publicado</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="card-priority">Prioridad</label>
+            <select id="card-priority" class="select-input">
               <option value="Alta">Alta</option>
-              <option value="Media">Media</option>
+              <option value="Media" selected>Media</option>
               <option value="Baja">Baja</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Fecha límite</label>
-            <input id="card-due" type="date" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
+          <div class="form-field">
+            <label for="card-owner">Responsable</label>
+            <input id="card-owner" type="text" placeholder="Ej. Sofía / Marcos" />
+          </div>
+          <div class="form-field">
+            <label for="card-date">Fecha objetivo</label>
+            <input id="card-date" type="date" />
+          </div>
+          <div class="form-field full">
+            <label for="card-script">Guion / Notas de producción</label>
+            <textarea id="card-script" rows="4" placeholder="Hook, estructura, copy o indicaciones de edición..."></textarea>
+          </div>
+          <div class="form-field full">
+            <label for="card-links">Enlaces de referencia (uno por línea o separados por coma)</label>
+            <textarea id="card-links" rows="2" placeholder="https://instagram.com/reel/..."></textarea>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Responsable</label>
-            <input id="card-assignee" type="text" placeholder="Ej: Santi / Editor" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Etiquetas (separadas por coma)</label>
-            <input id="card-tags" type="text" placeholder="viral, gancho, cliente-vip" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Guion / Notas de edición</label>
-          <textarea id="card-notes" rows="4" placeholder="Gancho (0-3s), desarrollo, CTA, estilo de subtítulos..." class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Link de referencia / Drive / Carpeta</label>
-          <input id="card-link" type="url" placeholder="https://..." class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-clave-border">
-          <button type="button" id="btn-delete-card" onclick="deleteCard()" class="hidden px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-semibold transition-colors">
-            <i class="fa-solid fa-trash mr-1"></i> Eliminar
-          </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('modal-card')" class="px-4 py-2 rounded-xl bg-clave-card border border-clave-border text-xs sm:text-sm text-clave-muted hover:text-white">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-clave-violet hover:bg-clave-violetLight text-white font-semibold text-xs sm:text-sm">Guardar Tarjeta</button>
+        <div class="form-error" id="form-card-error"></div>
+        <div class="modal-footer">
+          <button id="delete-card-btn" class="btn btn-danger" type="button" hidden>Eliminar pieza</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost modal-close" data-close="modal-card" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar pieza</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Objetivo / Meta -->
-  <div id="modal-goal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-md shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border">
-        <h3 class="font-display font-bold text-lg text-white">Nuevo Objetivo</h3>
-        <button onclick="closeModal('modal-goal')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL: METAS Y OBJETIVOS -->
+  <div id="modal-goal" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+      <div class="modal-header">
+        <h2 id="modal-goal-title">Nueva meta</h2>
+        <button class="icon-btn modal-close" data-close="modal-goal" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <form class="p-6 space-y-4" onsubmit="saveGoal(event)">
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Título del objetivo *</label>
-          <input id="goal-title" type="text" required placeholder="Ej: Cerrar 3 nuevos clientes de Reels" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Periodo</label>
-            <select id="goal-period" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
-              <option value="Mensual">Mensual</option>
+      <form id="form-goal" class="modal-body" novalidate>
+        <input type="hidden" id="goal-id" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="goal-title">Título de la meta *</label>
+            <input id="goal-title" type="text" placeholder="Ej. Publicar 12 Reels de casos de éxito" required />
+          </div>
+          <div class="form-field">
+            <label for="goal-period">Horizonte</label>
+            <select id="goal-period" class="select-input">
               <option value="Semanal">Semanal</option>
+              <option value="Mensual">Mensual</option>
               <option value="Trimestral">Trimestral</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Categoría</label>
-            <select id="goal-cat" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
-              <option value="Crecimiento">Crecimiento</option>
-              <option value="Producción">Producción</option>
-              <option value="Facturación">Facturación</option>
-              <option value="Procesos">Procesos</option>
-            </select>
+          <div class="form-field">
+            <label for="goal-deadline">Fecha límite</label>
+            <input id="goal-deadline" type="date" />
+          </div>
+          <div class="form-field full">
+            <label for="goal-desc">Descripción</label>
+            <textarea id="goal-desc" rows="2" placeholder="Objetivo clave y criterio de éxito..."></textarea>
+          </div>
+          <div class="form-field full">
+            <div class="subtasks-header">
+              <label>Subtareas / Checklist</label>
+              <button id="add-subtask-btn" class="btn btn-ghost btn-sm" type="button">+ Añadir subtarea</button>
+            </div>
+            <div id="goal-subtasks-editor" class="subtasks-editor"></div>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-goal')" class="px-4 py-2 rounded-xl bg-clave-card border border-clave-border text-xs sm:text-sm text-clave-muted hover:text-white">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm">Crear Meta</button>
+        <div class="form-error" id="form-goal-error"></div>
+        <div class="modal-footer">
+          <button id="delete-goal-btn" class="btn btn-danger" type="button" hidden>Eliminar meta</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost modal-close" data-close="modal-goal" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar meta</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Evento Calendario -->
-  <div id="modal-event" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-md shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border">
-        <h3 id="modal-event-title" class="font-display font-bold text-lg text-white">Nuevo Evento</h3>
-        <button onclick="closeModal('modal-event')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL: EVENTO DEL CALENDARIO -->
+  <div id="modal-event" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-event-title">
+      <div class="modal-header">
+        <h2 id="modal-event-title">Nuevo evento</h2>
+        <button class="icon-btn modal-close" data-close="modal-event" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <form class="p-6 space-y-4" onsubmit="saveEvent(event)">
+      <form id="form-event" class="modal-body" novalidate>
         <input type="hidden" id="event-id" />
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Título *</label>
-          <input id="event-title" type="text" required placeholder="Ej: Grabación Podcast Ep. 12" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Fecha *</label>
-            <input id="event-date" type="date" required class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="event-title">Título del evento *</label>
+            <input id="event-title" type="text" placeholder="Ej. Rodaje campaña Q4" required />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Tipo</label>
-            <select id="event-type" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
+          <div class="form-field">
+            <label for="event-type">Tipo</label>
+            <select id="event-type" class="select-input">
               <option value="Grabación">Grabación</option>
               <option value="Entrega">Entrega</option>
               <option value="Publicación">Publicación</option>
               <option value="Reunión">Reunión</option>
             </select>
           </div>
+          <div class="form-field">
+            <label for="event-date">Fecha *</label>
+            <input id="event-date" type="date" required />
+          </div>
+          <div class="form-field">
+            <label for="event-time">Hora</label>
+            <input id="event-time" type="time" />
+          </div>
+          <div class="form-field">
+            <label for="event-client">Cliente</label>
+            <select id="event-client" class="select-input"></select>
+          </div>
+          <div class="form-field full">
+            <label for="event-notes">Notas</label>
+            <textarea id="event-notes" rows="3" placeholder="Locación, equipo necesario o link de reunión..."></textarea>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Cliente asociado</label>
-          <select id="event-client" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></select>
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="btn-delete-event" onclick="deleteEvent()" class="hidden px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-semibold transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-trash"></i> Eliminar evento
-          </button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeModal('modal-event')" class="px-4 py-2 rounded-xl bg-clave-card border border-clave-border text-xs sm:text-sm text-clave-muted hover:text-white">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-clave-violet hover:bg-clave-violetLight text-white font-semibold text-xs sm:text-sm">Guardar</button>
+        <div class="form-error" id="form-event-error"></div>
+        <div class="modal-footer">
+          <button id="delete-event-btn" class="btn btn-danger" type="button" hidden>Eliminar evento</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost modal-close" data-close="modal-event" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar evento</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Cliente -->
-  <div id="modal-client" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border sticky top-0 bg-clave-surface">
-        <h3 id="modal-client-title" class="font-display font-bold text-lg text-white">Nuevo Cliente</h3>
-        <button onclick="closeModal('modal-client')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL: CLIENTE -->
+  <div id="modal-client" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-client-title">
+      <div class="modal-header">
+        <h2 id="modal-client-title">Nuevo cliente</h2>
+        <button class="icon-btn modal-close" data-close="modal-client" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <form class="p-6 space-y-4" onsubmit="saveClient(event)">
+      <form id="form-client" class="modal-body" novalidate>
         <input type="hidden" id="client-id" />
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Nombre de la marca / cliente *</label>
-          <input id="client-name" type="text" required placeholder="Ej: Café Origen" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Estado</label>
-            <select id="client-status" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="client-name">Nombre de la marca / cliente *</label>
+            <input id="client-name" type="text" placeholder="Ej. Aura Studio" required />
+          </div>
+          <div class="form-field">
+            <label for="client-status">Estado</label>
+            <select id="client-status" class="select-input">
               <option value="Activo">Activo</option>
-              <option value="En Onboarding">En Onboarding</option>
+              <option value="Prospecto">Prospecto</option>
               <option value="Pausado">Pausado</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Color de marca</label>
-            <input id="client-color" type="color" value="#7c3aed" class="w-full h-10 bg-clave-card border border-clave-border rounded-xl p-1 cursor-pointer" />
+          <div class="form-field">
+            <label for="client-color">Color de marca</label>
+            <div class="color-picker-row">
+              <input id="client-color" type="color" value="#9d4eff" />
+              <div class="color-swatches">
+                <button type="button" class="swatch" data-color="#9d4eff" style="background:#9d4eff" aria-label="Violeta"></button>
+                <button type="button" class="swatch" data-color="#facc15" style="background:#facc15" aria-label="Amarillo"></button>
+                <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8" aria-label="Celeste"></button>
+                <button type="button" class="swatch" data-color="#34d399" style="background:#34d399" aria-label="Verde"></button>
+                <button type="button" class="swatch" data-color="#fb7185" style="background:#fb7185" aria-label="Coral"></button>
+              </div>
+            </div>
+          </div>
+          <div class="form-field full">
+            <label for="client-services">Servicios contratados (separados por coma) *</label>
+            <input id="client-services" type="text" placeholder="Ej. Reels mensuales, Estrategia, Motion Graphics" required />
+          </div>
+          <div class="form-field full">
+            <label for="client-notes">Notas estratégicas</label>
+            <textarea id="client-notes" rows="3" placeholder="Tono de voz, KPIs principales, referentes visuales..."></textarea>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Contacto / Instagram / WhatsApp</label>
-          <input id="client-contact" type="text" placeholder="Ej: @cafeorigen · Juan" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Servicios contratados (separados por coma)</label>
-          <input id="client-services" type="text" placeholder="Reels, Carruseles, Podcast" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Notas estratégicas / Estética</label>
-          <textarea id="client-notes" rows="3" placeholder="Tono de voz, tipografías, referencias visuales..." class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></textarea>
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="btn-delete-client" onclick="deleteClient()" class="hidden px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-semibold">
-            <i class="fa-solid fa-trash mr-1"></i> Eliminar
-          </button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2 rounded-xl bg-clave-card border border-clave-border text-xs sm:text-sm text-clave-muted hover:text-white">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-clave-violet hover:bg-clave-violetLight text-white font-semibold text-xs sm:text-sm">Guardar Cliente</button>
+        <div class="form-error" id="form-client-error"></div>
+        <div class="modal-footer">
+          <button id="delete-client-btn" class="btn btn-danger" type="button" hidden>Eliminar cliente</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost modal-close" data-close="modal-client" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Guardar cliente</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Referencia / Link -->
-  <div id="modal-ref" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-md shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border">
-        <h3 class="font-display font-bold text-lg text-white">Agregar Referencia</h3>
-        <button onclick="closeModal('modal-ref')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL: VISTA PREVIA DE ARCHIVO -->
+  <div id="modal-preview" class="modal-overlay" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modal-preview-title">
+      <div class="modal-header">
+        <h2 id="modal-preview-title">Vista previa</h2>
+        <button class="icon-btn modal-close" data-close="modal-preview" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <form class="p-6 space-y-4" onsubmit="saveRefLink(event)">
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Título *</label>
-          <input id="ref-title" type="text" required placeholder="Ej: Transición zoom dinámico" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
+      <div id="modal-preview-body" class="modal-body preview-body"></div>
+      <div class="modal-footer">
+        <span id="modal-preview-meta" class="muted-text"></span>
+        <div class="modal-footer-right">
+          <a id="modal-preview-download" class="btn btn-primary" href="#" target="_blank" rel="noopener" download>Descargar</a>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">URL (Reel, TikTok, YouTube, Pinterest) *</label>
-          <input id="ref-url" type="url" required placeholder="https://..." class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Categoría</label>
-            <select id="ref-cat" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet">
-              <option value="Transición">Transición</option>
-              <option value="Gancho">Gancho</option>
-              <option value="Motion Graphics">Motion Graphics</option>
-              <option value="Audio/SFX">Audio/SFX</option>
-              <option value="Estética/Color">Estética/Color</option>
-              <option value="Guion">Guion</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-clave-muted mb-1">Cliente</label>
-            <select id="ref-client" class="w-full bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-1">Notas</label>
-          <textarea id="ref-notes" rows="2" placeholder="¿Qué rescatar de esta referencia?" class="w-full bg-clave-card border border-clave-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-clave-violet"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-ref')" class="px-4 py-2 rounded-xl bg-clave-card border border-clave-border text-xs sm:text-sm text-clave-muted hover:text-white">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs sm:text-sm">Guardar Referencia</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Compartir / Equipo -->
-  <div id="modal-share" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-clave-surface border border-clave-border rounded-2xl w-full max-w-md shadow-2xl animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-clave-border">
-        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
-          <i class="fa-solid fa-users text-clave-yellow"></i> Compartir con el equipo
-        </h3>
-        <button onclick="closeModal('modal-share')" class="text-clave-muted hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div class="p-6 space-y-5">
-        <div>
-          <label class="block text-xs font-medium text-clave-muted mb-2">Enlace del espacio compartido</label>
-          <div class="flex items-center gap-2">
-            <input id="share-link-input" type="text" readonly class="flex-1 bg-clave-card border border-clave-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none" />
-            <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-clave-yellow hover:bg-clave-yellowDark text-clave-bg font-bold text-xs shrink-0">
-              <i class="fa-regular fa-copy mr-1"></i> Copiar
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-clave-card rounded-xl p-4 border border-clave-border space-y-3">
-          <div class="text-xs font-semibold text-white uppercase tracking-wider">Miembros del espacio CLAVE</div>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-clave-violet text-white text-xs font-bold flex items-center justify-center">CL</div>
-              <div>
-                <div class="text-sm font-medium text-white">Dirección / Founder</div>
-                <div class="text-[11px] text-clave-muted">Acceso total · Editor</div>
-              </div>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Activo</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-clave-yellow text-clave-bg text-xs font-bold flex items-center justify-center">ED</div>
-              <div>
-                <div class="text-sm font-medium text-white">Edición de Video</div>
-                <div class="text-[11px] text-clave-muted">Storyboard y Referencias</div>
-              </div>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-clave-violet/20 text-clave-violetLight font-semibold">Equipo</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-emerald-500 text-clave-bg text-xs font-bold flex items-center justify-center">CM</div>
-              <div>
-                <div class="text-sm font-medium text-white">Social Media / Copy</div>
-                <div class="text-[11px] text-clave-muted">Calendario y Clientes</div>
-              </div>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-clave-violet/20 text-clave-violetLight font-semibold">Equipo</span>
-          </div>
-        </div>
-
-        <div class="text-xs text-clave-muted leading-relaxed bg-clave-bg/60 rounded-xl p-3.5 border border-clave-border">
-          <i class="fa-solid fa-circle-info text-clave-violetLight mr-1"></i>
-          <strong>Cómo colaborar:</strong> Compartí el enlace con tu equipo. Cualquier cambio en la pizarra, metas, calendario, clientes o referencias se sincroniza automáticamente en el espacio compartido en tiempo real.
-        </div>
-
-        <div id="user-id-badge" class="text-[11px] text-clave-muted text-center font-mono"></div>
       </div>
     </div>
   </div>
 
-  <!-- Contenedor de Toasts -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm"></div>
-
-  <!-- =========================================
-       LÓGICA DE LA APLICACIÓN + FIREBASE
-  ========================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // Configuración global segura
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'clave-agency-hub';
-    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-
-    // Estado central en memoria
-    let state = getDefaultData();
-    let currentSection = 'pizarra';
-    let currentMonth = new Date().getMonth();
-    let currentYear = new Date().getFullYear();
-    let draggedCardId = null;
-
-    // Variables Firebase
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let useCloud = false;
-    let workspaceDocRef = null;
-
-    // Datos de ejemplo realistas para CLAVE
-    function getDefaultData() {
-      const today = new Date();
-      const fmt = (offset) => {
-        const d = new Date(today);
-        d.setDate(d.getDate() + offset);
-        return d.toISOString().split('T')[0];
-      };
-
-      return {
-        clients: [
-          {
-            id: 'cli-1',
-            name: 'CLAVE (Marca Propia)',
-            status: 'Activo',
-            color: '#7c3aed',
-            contact: '@clave.agencia',
-            services: ['Reels', 'Carruseles', 'Podcast'],
-            notes: 'Estética oscura, violeta y amarillo geométrico. Ganchos directos y edición dinámica.'
-          },
-          {
-            id: 'cli-2',
-            name: 'Café Origen',
-            status: 'Activo',
-            color: '#facc15',
-            contact: '@cafeorigen · Martín',
-            services: ['Reels', 'Stories', 'Fotografía'],
-            notes: 'Tono cálido y artesanal. Mostrar el proceso de tostado y preparación en barra.'
-          },
-          {
-            id: 'cli-3',
-            name: 'Pulse Fitness',
-            status: 'En Onboarding',
-            color: '#10b981',
-            contact: '@pulse.gym · Valeria',
-            services: ['Reels', 'Motion Graphics'],
-            notes: 'Ritmo rápido, cortes al beat, subtítulos grandes y de alto contraste.'
-          }
-        ],
-        cards: [
-          {
-            id: 'card-1',
-            title: 'Reel: 3 errores que matan tu retención en los primeros 3s',
-            status: 'produccion',
-            clientId: 'cli-1',
-            type: 'Reel',
-            priority: 'Alta',
-            due: fmt(2),
-            assignee: 'Santi',
-            tags: ['gancho', 'viral'],
-            notes: 'Arrancar con pantalla partida: mal ejemplo vs buen ejemplo. Cerrar con CTA a comentar "CLAVE".',
-            link: 'https://www.instagram.com/'
-          },
-          {
-            id: 'card-2',
-            title: 'Carrusel: Cómo estructurar un guion en 4 pasos',
-            status: 'ideas',
-            clientId: 'cli-1',
-            type: 'Carrusel',
-            priority: 'Media',
-            due: fmt(5),
-            assignee: 'CM',
-            tags: ['educativo', 'guardables'],
-            notes: 'Portada limpia con fondo oscuro y palabra clave en amarillo #facc15.',
-            link: ''
-          },
-          {
-            id: 'card-3',
-            title: 'Detrás de cámara: Tostado artesanal de especialidad',
-            status: 'revision',
-            clientId: 'cli-2',
-            type: 'Reel',
-            priority: 'Alta',
-            due: fmt(1),
-            assignee: 'Editor',
-            tags: ['sfx', 'estética'],
-            notes: 'Subir volumen del sonido ambiente de los granos cayendo. Revisar color grading.',
-            link: ''
-          },
-          {
-            id: 'card-4',
-            title: 'Podcast Ep. 04: Crecer en redes sin quemarte',
-            status: 'publicado',
-            clientId: 'cli-1',
-            type: 'Podcast',
-            priority: 'Media',
-            due: fmt(-2),
-            assignee: 'Santi',
-            tags: ['clips', 'youtube'],
-            notes: 'Ya salieron 5 clips verticales y el episodio completo.',
-            link: ''
-          }
-        ],
-        goals: [
-          {
-            id: 'goal-1',
-            title: 'Escalar producción semanal de CLAVE',
-            period: 'Mensual',
-            category: 'Producción',
-            tasks: [
-              { id: 't1', text: 'Grabar 8 reels propios en una jornada', done: true },
-              { id: 't2', text: 'Estandarizar plantilla de subtítulos y SFX', done: true },
-              { id: 't3', text: 'Publicar 4 carruseles educativos', done: false }
-            ]
-          },
-          {
-            id: 'goal-2',
-            title: 'Cerrar 2 nuevos clientes de gestión mensual',
-            period: 'Trimestral',
-            category: 'Crecimiento',
-            tasks: [
-              { id: 't4', text: 'Armar deck de presentación comercial', done: true },
-              { id: 't5', text: 'Enviar 10 propuestas personalizadas', done: false },
-              { id: 't6', text: 'Agendar 3 llamadas de diagnóstico', done: false }
-            ]
-          }
-        ],
-        events: [
-          { id: 'ev-1', title: 'Rodaje Café Origen', date: fmt(1), type: 'Grabación', clientId: 'cli-2' },
-          { id: 'ev-2', title: 'Entrega Reels Pulse', date: fmt(3), type: 'Entrega', clientId: 'cli-3' },
-          { id: 'ev-3', title: 'Publicar Reel Retención', date: fmt(2), type: 'Publicación', clientId: 'cli-1' },
-          { id: 'ev-4', title: 'Reunión semanal equipo', date: fmt(4), type: 'Reunión', clientId: 'cli-1' }
-        ],
-        references: [
-          {
-            id: 'ref-1',
-            title: 'Transición whip pan + zoom suave',
-            url: 'https://www.youtube.com/',
-            category: 'Transición',
-            clientId: 'cli-1',
-            notes: 'Ideal para cambios de tema rápidos en reels educativos.',
-            fileType: 'link',
-            fileData: ''
-          },
-          {
-            id: 'ref-2',
-            title: 'Tipografía cinética en amarillo/negro',
-            url: 'https://www.pinterest.com/',
-            category: 'Motion Graphics',
-            clientId: 'cli-3',
-            notes: 'Buena referencia para resaltar palabras de impacto.',
-            fileType: 'link',
-            fileData: ''
-          }
-        ]
-      };
-    }
-
-    // Inicialización de Firebase (solo si existe config del entorno)
-    async function initStorage() {
-      if (!hasFirebaseConfig) {
-        updateSyncUI('local', 'Modo Local', 'Listo para usar al instante en esta sesión.');
-        renderAll();
-        return;
-      }
-
-      try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        if (!currentUser) return;
-
-        document.getElementById('user-id-badge').textContent = `ID de usuario: ${currentUser.uid}`;
-        workspaceDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'clave_workspace', 'main');
-        useCloud = true;
-
-        updateSyncUI('cloud', 'Sincronizado', 'Cambios guardados en tiempo real con el equipo.');
-
-        onSnapshot(
-          workspaceDocRef,
-          (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              if (data && data.payload) {
-                state = JSON.parse(data.payload);
-                renderAll();
-              }
-            } else {
-              // Primera vez: subir datos de ejemplo
-              persistState(false);
-            }
-          },
-          (err) => {
-            console.error('Error escuchando espacio compartido:', err);
-            updateSyncUI('local', 'Modo Local', 'No se pudo conectar en tiempo real.');
-          }
-        );
-      } catch (err) {
-        console.error('Error inicializando nube:', err);
-        updateSyncUI('local', 'Modo Local', 'Usando estado local en esta sesión.');
-        renderAll();
-      }
-    }
-
-    // Guardar estado en la nube si está activa
-    async function persistState(showMessage = false) {
-      if (useCloud && currentUser && workspaceDocRef) {
-        try {
-          await setDoc(workspaceDocRef, {
-            payload: JSON.stringify(state),
-            updatedAt: new Date().toISOString(),
-            updatedBy: currentUser.uid
-          });
-          if (showMessage) showToast('Sincronizado en tiempo real', 'success');
-        } catch (err) {
-          console.error('Error al guardar:', err);
-          showToast('Error al sincronizar cambios', 'error');
-        }
-      } else {
-        if (showMessage) showToast('Cambios guardados en esta sesión', 'info');
-      }
-    }
-
-    function updateSyncUI(mode, label, sub) {
-      const dot = document.getElementById('sync-dot');
-      const lbl = document.getElementById('sync-label');
-      const subEl = document.getElementById('sync-sub');
-      const btn = document.getElementById('sync-btn');
-      if (mode === 'cloud') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        btn.innerHTML = '<i class="fa-solid fa-cloud-check"></i><span class="hidden sm:inline">Sincronizado</span>';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-clave-yellow';
-        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span class="hidden sm:inline">Guardar</span>';
-      }
-      lbl.textContent = label;
-      subEl.textContent = sub;
-    }
-
-    // =========================================
-    // NAVEGACIÓN Y HELPERS
-    // =========================================
-    const sectionMeta = {
-      pizarra: { title: 'Pizarra / Storyboard', sub: 'Organizá ideas, reels, carruseles y podcasts arrastrando tarjetas entre etapas.' },
-      metas: { title: 'Metas y Objetivos', sub: 'OKRs semanales, mensuales y trimestrales con progreso automático.' },
-      calendario: { title: 'Calendario de Entregas', sub: 'Coordiná grabaciones, entregas, publicaciones y reuniones del equipo.' },
-      clientes: { title: 'Directorio de Clientes', sub: 'Gestioná marcas, servicios contratados, contactos y notas estratégicas.' },
-      referencias: { title: 'Banco de Referencias y Archivos', sub: 'Guardá links, guiones, imágenes y videos cortos para tu próximo proyecto.' }
-    };
-
-    window.switchSection = function(name) {
-      currentSection = name;
-      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
-      document.getElementById(`section-${name}`).classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === name;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-clave-violet/15 text-white border border-clave-violet/40'
-          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-clave-muted hover:text-white hover:bg-clave-card border border-transparent';
-        const icon = btn.querySelector('i');
-        if (icon) {
-          icon.classList.toggle('text-clave-violetLight', active);
-        }
-      });
-
-      document.getElementById('header-title').textContent = sectionMeta[name].title;
-      document.getElementById('header-subtitle').textContent = sectionMeta[name].sub;
-      toggleSidebar(false);
-    };
-
-    window.toggleSidebar = function(show) {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      if (show) {
-        sb.classList.remove('-translate-x-full');
-        ov.classList.remove('hidden');
-      } else {
-        sb.classList.add('-translate-x-full');
-        ov.classList.add('hidden');
-      }
-    };
-
-    window.closeModal = function(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    };
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    window.manualSync = function() {
-      persistState(true);
-    };
-
-    window.showToast = function(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'border-emerald-500/40 bg-clave-card text-white',
-        info: 'border-clave-violet/50 bg-clave-card text-white',
-        error: 'border-red-500/50 bg-clave-card text-red-200'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-400',
-        info: 'fa-circle-info text-clave-yellow',
-        error: 'fa-circle-exclamation text-red-400'
-      };
-      const toast = document.createElement('div');
-      toast.className = `animate-toast flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm ${colors[type] || colors.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.2s ease';
-        setTimeout(() => toast.remove(), 220);
-      }, 2800);
-    };
-
-    window.resetDemoDataPrompt = function() {
-      state = getDefaultData();
-      persistState(false);
-      renderAll();
-      showToast('Datos de ejemplo restaurados', 'info');
-    };
-
-    function getClientById(id) {
-      return state.clients.find(c => c.id === id) || null;
-    }
-
-    function escapeHtml(str = '') {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    // Actualizar todos los selects de clientes y contadores
-    function populateClientSelects() {
-      const filterIds = ['filter-kanban-client', 'filter-ref-client'];
-      filterIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const val = el.value;
-        el.innerHTML = '<option value="">Todos los clientes</option>' +
-          state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-        el.value = val;
-      });
-
-      const formIds = ['card-client', 'event-client', 'ref-client'];
-      formIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const val = el.value;
-        el.innerHTML = '<option value="">Sin cliente específico</option>' +
-          state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-        el.value = val;
-      });
-    }
-
-    function updateBadges() {
-      document.getElementById('badge-pizarra').textContent = state.cards.length;
-      document.getElementById('badge-metas').textContent = state.goals.length;
-      document.getElementById('badge-calendario').textContent = state.events.length;
-      document.getElementById('badge-clientes').textContent = state.clients.length;
-      document.getElementById('badge-referencias').textContent = state.references.length;
-    }
-
-    function renderAll() {
-      populateClientSelects();
-      updateBadges();
-      renderKanban();
-      renderGoals();
-      renderCalendar();
-      renderClients();
-      renderReferences();
-    }
-
-    // =========================================
-    // 1. PIZARRA / STORYBOARD (KANBAN)
-    // =========================================
-    window.renderKanban = function() {
-      const q = (document.getElementById('filter-kanban-search')?.value || '').toLowerCase();
-      const cliFilter = document.getElementById('filter-kanban-client')?.value || '';
-      const typeFilter = document.getElementById('filter-kanban-type')?.value || '';
-
-      const cols = { ideas: [], produccion: [], revision: [], publicado: [] };
-      state.cards.forEach(card => {
-        const matchQ = !q || card.title.toLowerCase().includes(q) || (card.notes || '').toLowerCase().includes(q);
-        const matchC = !cliFilter || card.clientId === cliFilter;
-        const matchT = !typeFilter || card.type === typeFilter;
-        if (matchQ && matchC && matchT) {
-          (cols[card.status] || cols.ideas).push(card);
-        }
-      });
-
-      const prioColors = {
-        Alta: 'bg-red-500/15 text-red-400 border-red-500/30',
-        Media: 'bg-clave-yellow/15 text-clave-yellow border-clave-yellow/30',
-        Baja: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-      };
-
-      Object.keys(cols).forEach(status => {
-        document.getElementById(`count-${status}`).textContent = cols[status].length;
-        const container = document.getElementById(`col-${status}`);
-        container.innerHTML = cols[status].map(card => {
-          const client = getClientById(card.clientId);
-          const tagsHtml = (card.tags || []).slice(0, 3).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-clave-bg text-clave-muted border border-clave-border">#${escapeHtml(t)}</span>`).join('');
-          return `
-            <div draggable="true"
-                 ondragstart="handleDragStart(event, '${card.id}')"
-                 ondragend="handleDragEnd(event)"
-                 onclick="openCardModal('${card.status}', '${card.id}')"
-                 class="kanban-card bg-clave-card border border-clave-border rounded-xl p-3.5 cursor-pointer select-none">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${prioColors[card.priority] || prioColors.Media}">${escapeHtml(card.type)} · ${escapeHtml(card.priority)}</span>
-                ${card.link ? '<i class="fa-solid fa-paperclip text-[11px] text-clave-yellow" title="Tiene referencia"></i>' : ''}
-              </div>
-              <h3 class="text-sm font-semibold text-white leading-snug mb-2 line-clamp-2">${escapeHtml(card.title)}</h3>
-              ${client ? `<div class="flex items-center gap-1.5 text-[11px] text-clave-muted mb-2"><span class="w-2 h-2 rounded-full" style="background:${client.color}"></span><span>${escapeHtml(client.name)}</span></div>` : ''}
-              ${tagsHtml ? `<div class="flex flex-wrap gap-1 mb-2.5">${tagsHtml}</div>` : ''}
-              <div class="flex items-center justify-between text-[11px] text-clave-muted pt-2 border-t border-clave-border/70">
-                <span><i class="fa-regular fa-calendar mr-1"></i>${card.due || 'Sin fecha'}</span>
-                <span class="text-clave-text font-medium">${escapeHtml(card.assignee || 'Equipo')}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      });
-    };
-
-    window.handleDragStart = function(e, id) {
-      draggedCardId = id;
-      e.currentTarget.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    };
-    window.handleDragEnd = function(e) {
-      e.currentTarget.classList.remove('dragging');
-      document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('drag-over'));
-    };
-    window.handleDragOver = function(e) {
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over');
-    };
-    window.handleDragLeave = function(e) {
-      e.currentTarget.classList.remove('drag-over');
-    };
-    window.handleDrop = function(e, newStatus) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
-      if (!draggedCardId) return;
-      const card = state.cards.find(c => c.id === draggedCardId);
-      if (card && card.status !== newStatus) {
-        card.status = newStatus;
-        persistState(false);
-        renderKanban();
-        showToast('Tarjeta movida', 'info');
-      }
-      draggedCardId = null;
-    };
-
-    window.openCardModal = function(defaultStatus = 'ideas', cardId = '') {
-      populateClientSelects();
-      const delBtn = document.getElementById('btn-delete-card');
-      if (cardId) {
-        const card = state.cards.find(c => c.id === cardId);
-        if (!card) return;
-        document.getElementById('modal-card-title').textContent = 'Editar Tarjeta';
-        document.getElementById('card-id').value = card.id;
-        document.getElementById('card-title').value = card.title;
-        document.getElementById('card-status').value = card.status;
-        document.getElementById('card-client').value = card.clientId || '';
-        document.getElementById('card-type').value = card.type || 'Reel';
-        document.getElementById('card-priority').value = card.priority || 'Media';
-        document.getElementById('card-due').value = card.due || '';
-        document.getElementById('card-assignee').value = card.assignee || '';
-        document.getElementById('card-tags').value = (card.tags || []).join(', ');
-        document.getElementById('card-notes').value = card.notes || '';
-        document.getElementById('card-link').value = card.link || '';
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('modal-card-title').textContent = 'Nueva Idea / Tarjeta';
-        document.getElementById('form-card').reset();
-        document.getElementById('card-id').value = '';
-        document.getElementById('card-status').value = defaultStatus;
-        delBtn.classList.add('hidden');
-      }
-      openModal('modal-card');
-    };
-
-    window.saveCard = function(e) {
-      e.preventDefault();
-      const id = document.getElementById('card-id').value;
-      const payload = {
-        id: id || 'card-' + Date.now(),
-        title: document.getElementById('card-title').value.trim(),
-        status: document.getElementById('card-status').value,
-        clientId: document.getElementById('card-client').value,
-        type: document.getElementById('card-type').value,
-        priority: document.getElementById('card-priority').value,
-        due: document.getElementById('card-due').value,
-        assignee: document.getElementById('card-assignee').value.trim() || 'Equipo',
-        tags: document.getElementById('card-tags').value.split(',').map(s => s.trim()).filter(Boolean),
-        notes: document.getElementById('card-notes').value.trim(),
-        link: document.getElementById('card-link').value.trim()
-      };
-      if (id) {
-        const idx = state.cards.findIndex(c => c.id === id);
-        if (idx > -1) state.cards[idx] = payload;
-        showToast('Tarjeta actualizada', 'success');
-      } else {
-        state.cards.unshift(payload);
-        showToast('Idea agregada a la pizarra', 'success');
-      }
-      closeModal('modal-card');
-      persistState(false);
-      updateBadges();
-      renderKanban();
-      renderClients();
-    };
-
-    window.deleteCard = function() {
-      const id = document.getElementById('card-id').value;
-      if (!id) return;
-      state.cards = state.cards.filter(c => c.id !== id);
-      closeModal('modal-card');
-      persistState(false);
-      updateBadges();
-      renderKanban();
-      renderClients();
-      showToast('Tarjeta eliminada', 'info');
-    };
-
-    // =========================================
-    // 2. METAS Y OBJETIVOS
-    // =========================================
-    window.renderGoals = function() {
-      const grid = document.getElementById('goals-grid');
-      let sumPct = 0;
-
-      grid.innerHTML = state.goals.map(goal => {
-        const total = goal.tasks.length;
-        const done = goal.tasks.filter(t => t.done).length;
-        const pct = total ? Math.round((done / total) * 100) : 0;
-        sumPct += pct;
-
-        return `
-          <div class="bg-clave-surface border border-clave-border rounded-2xl p-5 flex flex-col gap-4">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2 mb-1.5">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-clave-violet/20 text-clave-violetLight">${escapeHtml(goal.period)}</span>
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-clave-card text-clave-muted">${escapeHtml(goal.category)}</span>
-                </div>
-                <h3 class="font-display font-bold text-base text-white">${escapeHtml(goal.title)}</h3>
-              </div>
-              <button onclick="deleteGoal('${goal.id}')" class="text-clave-muted hover:text-red-400 p-1 text-xs" title="Eliminar objetivo">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="text-clave-muted">${done} de ${total} hitos completados</span>
-                <span class="font-bold text-clave-yellow">${pct}%</span>
-              </div>
-              <div class="h-2 bg-clave-card rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-clave-violet to-clave-yellow transition-all duration-300" style="width:${pct}%"></div>
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              ${goal.tasks.map(t => `
-                <label class="flex items-center gap-3 p-2 rounded-xl bg-clave-card/70 border border-clave-border/60 cursor-pointer hover:border-clave-violet/50 transition-colors">
-                  <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleGoalTask('${goal.id}', '${t.id}')" class="accent-violet-500 w-4 h-4 rounded" />
-                  <span class="text-xs sm:text-sm ${t.done ? 'line-through text-clave-muted' : 'text-white'}">${escapeHtml(t.text)}</span>
-                </label>
-              `).join('')}
-            </div>
-
-            <form class="flex gap-2 mt-auto pt-2" onsubmit="addGoalTask(event, '${goal.id}')">
-              <input id="new-task-${goal.id}" type="text" placeholder="Agregar subtarea o hito..." class="flex-1 bg-clave-card border border-clave-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-clave-violet" />
-              <button type="submit" class="px-3 py-2 rounded-xl bg-clave-violet hover:bg-clave-violetLight text-white text-xs font-semibold">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-            </form>
+  <!-- MODAL: COMPARTIR / EQUIPO -->
+  <div id="modal-share" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+      <div class="modal-header">
+        <h2 id="modal-share-title">Compartir y Sincronización</h2>
+        <button class="icon-btn modal-close" data-close="modal-share" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body share-body">
+        <div class="share-status-card">
+          <div class="share-status-row">
+            <span class="muted-text">Estado remoto</span>
+            <span id="share-sync-badge" class="badge">Modo local</span>
           </div>
-        `;
-      }).join('') || '<div class="col-span-full text-center py-12 text-clave-muted text-sm bg-clave-surface rounded-2xl border border-dashed border-clave-border">Aún no hay objetivos. Creá tu primera meta para la agencia.</div>';
-
-      document.getElementById('kpi-total-goals').textContent = state.goals.length;
-      document.getElementById('kpi-avg-progress').textContent = state.goals.length ? `${Math.round(sumPct / state.goals.length)}%` : '0%';
-    };
-
-    window.openGoalModal = function() {
-      document.getElementById('goal-title').value = '';
-      openModal('modal-goal');
-    };
-
-    window.saveGoal = function(e) {
-      e.preventDefault();
-      state.goals.unshift({
-        id: 'goal-' + Date.now(),
-        title: document.getElementById('goal-title').value.trim(),
-        period: document.getElementById('goal-period').value,
-        category: document.getElementById('goal-cat').value,
-        tasks: []
-      });
-      closeModal('modal-goal');
-      persistState(false);
-      updateBadges();
-      renderGoals();
-      showToast('Objetivo creado', 'success');
-    };
-
-    window.toggleGoalTask = function(goalId, taskId) {
-      const g = state.goals.find(x => x.id === goalId);
-      if (!g) return;
-      const t = g.tasks.find(x => x.id === taskId);
-      if (!t) return;
-      t.done = !t.done;
-      persistState(false);
-      renderGoals();
-    };
-
-    window.addGoalTask = function(e, goalId) {
-      e.preventDefault();
-      const input = document.getElementById(`new-task-${goalId}`);
-      const text = input.value.trim();
-      if (!text) return;
-      const g = state.goals.find(x => x.id === goalId);
-      if (!g) return;
-      g.tasks.push({ id: 't-' + Date.now(), text, done: false });
-      input.value = '';
-      persistState(false);
-      renderGoals();
-      showToast('Hito agregado', 'info');
-    };
-
-    window.deleteGoal = function(goalId) {
-      state.goals = state.goals.filter(g => g.id !== goalId);
-      persistState(false);
-      updateBadges();
-      renderGoals();
-      showToast('Objetivo eliminado', 'info');
-    };
-
-    // =========================================
-    // 3. CALENDARIO
-    // =========================================
-    window.renderCalendar = function() {
-      const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-      document.getElementById('calendar-month-label').textContent = `${months[currentMonth]} ${currentYear}`;
-
-      const firstDay = new Date(currentYear, currentMonth, 1);
-      let startWeekday = firstDay.getDay() - 1; // Lun = 0
-      if (startWeekday < 0) startWeekday = 6;
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-      const todayStr = new Date().toISOString().split('T')[0];
-      const typeColors = {
-        'Grabación': 'bg-clave-violet/25 text-clave-violetLight border-clave-violet/40',
-        'Entrega': 'bg-clave-yellow/20 text-clave-yellow border-clave-yellow/40',
-        'Publicación': 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
-        'Reunión': 'bg-sky-500/20 text-sky-400 border-sky-500/40'
-      };
-
-      let cells = '';
-      for (let i = 0; i < startWeekday; i++) {
-        cells += '<div class="min-h-[92px] sm:min-h-[112px] border-r border-b border-clave-border/60 bg-clave-bg/40"></div>';
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(currentMonth + 1).padStart(2, '0');
-        const dd = String(d).padStart(2, '0');
-        const dateStr = `${currentYear}-${mm}-${dd}`;
-        const isToday = dateStr === todayStr;
-        const dayEvents = state.events.filter(ev => ev.date === dateStr);
-
-        cells += `
-          <div onclick="openEventModal('${dateStr}')" class="min-h-[92px] sm:min-h-[112px] p-1.5 sm:p-2 border-r border-b border-clave-border/60 hover:bg-clave-card/50 transition-colors cursor-pointer flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-clave-yellow text-clave-bg' : 'text-clave-muted'}">${d}</span>
-            </div>
-            <div class="space-y-1 overflow-hidden">
-              ${dayEvents.map(ev => `
-                <div onclick="event.stopPropagation(); openEventModal('${ev.date}', '${ev.id}')" class="group relative flex items-center justify-between gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md border font-medium ${typeColors[ev.type] || typeColors.Entrega}">
-                  <span class="truncate">${escapeHtml(ev.title)}</span>
-                  <button type="button" onclick="event.stopPropagation(); quickDeleteEvent('${ev.id}')" title="Eliminar evento" class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity shrink-0 w-4 h-4 rounded flex items-center justify-center hover:bg-red-500/30 text-current hover:text-red-300">
-                    <i class="fa-solid fa-xmark text-[9px]"></i>
-                  </button>
-                </div>
-              `).join('')}
-            </div>
+          <div class="share-status-row">
+            <span class="muted-text">Última actualización</span>
+            <span id="share-last-sync">—</span>
           </div>
-        `;
-      }
+          <p id="share-mode-help" class="share-help"></p>
+          <button id="manual-sync-btn" class="btn btn-secondary" type="button">Actualizar ahora</button>
+        </div>
 
-      document.getElementById('calendar-grid').innerHTML = cells;
-    };
-
-    window.changeMonth = function(delta) {
-      currentMonth += delta;
-      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-      renderCalendar();
-    };
-
-    window.goToToday = function() {
-      const now = new Date();
-      currentMonth = now.getMonth();
-      currentYear = now.getFullYear();
-      renderCalendar();
-    };
-
-    window.openEventModal = function(dateStr = '', eventId = '') {
-      populateClientSelects();
-      const delBtn = document.getElementById('btn-delete-event');
-      if (eventId) {
-        const ev = state.events.find(e => e.id === eventId);
-        if (!ev) return;
-        document.getElementById('modal-event-title').textContent = 'Editar Evento';
-        document.getElementById('event-id').value = ev.id;
-        document.getElementById('event-title').value = ev.title;
-        document.getElementById('event-date').value = ev.date;
-        document.getElementById('event-type').value = ev.type;
-        document.getElementById('event-client').value = ev.clientId || '';
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('modal-event-title').textContent = 'Nuevo Evento';
-        document.getElementById('event-id').value = '';
-        document.getElementById('event-title').value = '';
-        document.getElementById('event-date').value = dateStr || new Date().toISOString().split('T')[0];
-        document.getElementById('event-type').value = 'Entrega';
-        document.getElementById('event-client').value = '';
-        delBtn.classList.add('hidden');
-      }
-      openModal('modal-event');
-    };
-
-    window.saveEvent = function(e) {
-      e.preventDefault();
-      const id = document.getElementById('event-id').value;
-      const payload = {
-        id: id || 'ev-' + Date.now(),
-        title: document.getElementById('event-title').value.trim(),
-        date: document.getElementById('event-date').value,
-        type: document.getElementById('event-type').value,
-        clientId: document.getElementById('event-client').value
-      };
-      if (id) {
-        const idx = state.events.findIndex(x => x.id === id);
-        if (idx > -1) state.events[idx] = payload;
-        showToast('Evento actualizado', 'success');
-      } else {
-        state.events.push(payload);
-        showToast('Evento agendado', 'success');
-      }
-      closeModal('modal-event');
-      persistState(false);
-      updateBadges();
-      renderCalendar();
-    };
-
-    window.deleteEvent = function() {
-      const id = document.getElementById('event-id').value;
-      if (!id) return;
-      state.events = state.events.filter(x => x.id !== id);
-      closeModal('modal-event');
-      persistState(false);
-      updateBadges();
-      renderCalendar();
-      showToast('Evento eliminado del calendario', 'info');
-    };
-
-    window.quickDeleteEvent = function(eventId) {
-      if (!eventId) return;
-      state.events = state.events.filter(x => x.id !== eventId);
-      persistState(false);
-      updateBadges();
-      renderCalendar();
-      showToast('Evento eliminado del calendario', 'info');
-    };
-
-    // =========================================
-    // 4. CLIENTES
-    // =========================================
-    window.renderClients = function() {
-      const q = (document.getElementById('filter-clients-search')?.value || '').toLowerCase();
-      const statusFilter = document.getElementById('filter-clients-status')?.value || '';
-      const statusStyle = {
-        'Activo': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        'En Onboarding': 'bg-clave-yellow/15 text-clave-yellow border-clave-yellow/30',
-        'Pausado': 'bg-clave-card text-clave-muted border-clave-border'
-      };
-
-      const filtered = state.clients.filter(c => {
-        const matchQ = !q || c.name.toLowerCase().includes(q) || (c.contact || '').toLowerCase().includes(q);
-        const matchS = !statusFilter || c.status === statusFilter;
-        return matchQ && matchS;
-      });
-
-      document.getElementById('clients-grid').innerHTML = filtered.map(c => {
-        const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        const activeCards = state.cards.filter(card => card.clientId === c.id && card.status !== 'publicado').length;
-        return `
-          <div onclick="openClientModal('${c.id}')" class="bg-clave-surface border border-clave-border hover:border-clave-violet/60 rounded-2xl p-5 cursor-pointer transition-all flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white shrink-0" style="background:${c.color || '#7c3aed'}">${initials}</div>
-                <div>
-                  <h3 class="font-display font-bold text-base text-white leading-tight">${escapeHtml(c.name)}</h3>
-                  <div class="text-xs text-clave-muted mt-0.5">${escapeHtml(c.contact || 'Sin contacto')}</div>
-                </div>
-              </div>
-              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${statusStyle[c.status] || statusStyle.Activo}">${escapeHtml(c.status)}</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${(c.services || []).map(s => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-clave-card border border-clave-border text-clave-text">${escapeHtml(s)}</span>`).join('')}
-            </div>
-            <p class="text-xs text-clave-muted line-clamp-2">${escapeHtml(c.notes || 'Sin notas estratégicas.')}</p>
-            <div class="flex items-center justify-between pt-3 border-t border-clave-border text-xs">
-              <span class="text-clave-muted"><i class="fa-solid fa-layer-group text-clave-violetLight mr-1"></i> ${activeCards} piezas activas</span>
-              <span class="text-clave-yellow font-medium">Editar <i class="fa-solid fa-arrow-right ml-1"></i></span>
-            </div>
+        <div class="form-field full">
+          <label for="share-url-input">Enlace del tablero para el equipo</label>
+          <div class="copy-row">
+            <input id="share-url-input" type="text" readonly />
+            <button id="copy-share-url-btn" class="btn btn-primary" type="button">Copiar enlace</button>
           </div>
-        `;
-      }).join('') || '<div class="col-span-full text-center py-12 text-clave-muted text-sm bg-clave-surface rounded-2xl border border-dashed border-clave-border">No se encontraron clientes.</div>';
-    };
+        </div>
+      </div>
+    </div>
+  </div>
 
-    window.openClientModal = function(clientId = '') {
-      const delBtn = document.getElementById('btn-delete-client');
-      if (clientId) {
-        const c = getClientById(clientId);
-        if (!c) return;
-        document.getElementById('modal-client-title').textContent = 'Editar Cliente';
-        document.getElementById('client-id').value = c.id;
-        document.getElementById('client-name').value = c.name;
-        document.getElementById('client-status').value = c.status;
-        document.getElementById('client-color').value = c.color || '#7c3aed';
-        document.getElementById('client-contact').value = c.contact || '';
-        document.getElementById('client-services').value = (c.services || []).join(', ');
-        document.getElementById('client-notes').value = c.notes || '';
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('modal-client-title').textContent = 'Nuevo Cliente';
-        document.getElementById('client-id').value = '';
-        document.getElementById('client-name').value = '';
-        document.getElementById('client-status').value = 'Activo';
-        document.getElementById('client-color').value = '#7c3aed';
-        document.getElementById('client-contact').value = '';
-        document.getElementById('client-services').value = '';
-        document.getElementById('client-notes').value = '';
-        delBtn.classList.add('hidden');
-      }
-      openModal('modal-client');
-    };
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    window.saveClient = function(e) {
-      e.preventDefault();
-      const id = document.getElementById('client-id').value;
-      const payload = {
-        id: id || 'cli-' + Date.now(),
-        name: document.getElementById('client-name').value.trim(),
-        status: document.getElementById('client-status').value,
-        color: document.getElementById('client-color').value,
-        contact: document.getElementById('client-contact').value.trim(),
-        services: document.getElementById('client-services').value.split(',').map(s => s.trim()).filter(Boolean),
-        notes: document.getElementById('client-notes').value.trim()
-      };
-      if (id) {
-        const idx = state.clients.findIndex(x => x.id === id);
-        if (idx > -1) state.clients[idx] = payload;
-        showToast('Cliente actualizado', 'success');
-      } else {
-        state.clients.push(payload);
-        showToast('Cliente agregado', 'success');
-      }
-      closeModal('modal-client');
-      persistState(false);
-      renderAll();
-    };
-
-    window.deleteClient = function() {
-      const id = document.getElementById('client-id').value;
-      state.clients = state.clients.filter(x => x.id !== id);
-      closeModal('modal-client');
-      persistState(false);
-      renderAll();
-      showToast('Cliente eliminado', 'info');
-    };
-
-    // =========================================
-    // 5. BANCO DE REFERENCIAS Y ARCHIVOS
-    // =========================================
-    window.renderReferences = function() {
-      const q = (document.getElementById('filter-ref-search')?.value || '').toLowerCase();
-      const cat = document.getElementById('filter-ref-cat')?.value || '';
-      const cli = document.getElementById('filter-ref-client')?.value || '';
-
-      const filtered = state.references.filter(r => {
-        const matchQ = !q || r.title.toLowerCase().includes(q) || (r.notes || '').toLowerCase().includes(q);
-        const matchC = !cat || r.category === cat;
-        const matchCl = !cli || r.clientId === cli;
-        return matchQ && matchC && matchCl;
-      });
-
-      document.getElementById('refs-grid').innerHTML = filtered.map(r => {
-        const client = getClientById(r.clientId);
-        let preview = `
-          <div class="h-36 bg-clave-card flex items-center justify-center text-clave-violetLight text-3xl border-b border-clave-border">
-            <i class="fa-solid ${r.fileType === 'video' ? 'fa-film' : r.fileType === 'file' ? 'fa-file-lines' : 'fa-arrow-up-right-from-square'}"></i>
-          </div>`;
-        if (r.fileType === 'image' && r.fileData) {
-          preview = `<img src="${r.fileData}" alt="${escapeHtml(r.title)}" class="w-full h-36 object-cover border-b border-clave-border" />`;
-        } else if (r.fileType === 'video' && r.fileData) {
-          preview = `<video src="${r.fileData}" controls class="w-full h-36 object-cover border-b border-clave-border bg-black"></video>`;
-        }
-
-        return `
-          <div class="bg-clave-surface border border-clave-border rounded-2xl overflow-hidden flex flex-col">
-            ${preview}
-            <div class="p-4 flex flex-col flex-1 gap-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-clave-violet/20 text-clave-violetLight">${escapeHtml(r.category)}</span>
-                <button onclick="deleteRef('${r.id}')" class="text-clave-muted hover:text-red-400 text-xs" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
-              </div>
-              <h3 class="text-sm font-semibold text-white leading-snug line-clamp-2">${escapeHtml(r.title)}</h3>
-              ${client ? `<div class="text-[11px] text-clave-muted flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${client.color}"></span>${escapeHtml(client.name)}</div>` : ''}
-              ${r.notes ? `<p class="text-xs text-clave-muted line-clamp-2">${escapeHtml(r.notes)}</p>` : ''}
-              <div class="mt-auto pt-2 flex items-center justify-between gap-2">
-                ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-clave-yellow hover:underline"><i class="fa-solid fa-up-right-from-square mr-1"></i>Abrir enlace</a>` : ''}
-                ${r.fileData ? `<a href="${r.fileData}" download="${escapeHtml(r.title)}" class="text-xs font-semibold text-emerald-400 hover:underline"><i class="fa-solid fa-download mr-1"></i>Descargar</a>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('') || '<div class="col-span-full text-center py-12 text-clave-muted text-sm bg-clave-surface rounded-2xl border border-dashed border-clave-border">Aún no hay referencias. Subí un archivo o agregá un link.</div>';
-    };
-
-    window.openRefModal = function() {
-      populateClientSelects();
-      document.getElementById('ref-title').value = '';
-      document.getElementById('ref-url').value = '';
-      document.getElementById('ref-notes').value = '';
-      openModal('modal-ref');
-    };
-
-    window.saveRefLink = function(e) {
-      e.preventDefault();
-      state.references.unshift({
-        id: 'ref-' + Date.now(),
-        title: document.getElementById('ref-title').value.trim(),
-        url: document.getElementById('ref-url').value.trim(),
-        category: document.getElementById('ref-cat').value,
-        clientId: document.getElementById('ref-client').value,
-        notes: document.getElementById('ref-notes').value.trim(),
-        fileType: 'link',
-        fileData: ''
-      });
-      closeModal('modal-ref');
-      persistState(false);
-      updateBadges();
-      renderReferences();
-      showToast('Referencia guardada', 'success');
-    };
-
-    window.handleRefFileSelect = function(e) {
-      const file = e.target.files?.[0];
-      if (file) processUploadedFile(file);
-      e.target.value = '';
-    };
-
-    function processUploadedFile(file) {
-      if (file.size > 700 * 1024) {
-        showToast('Archivo grande (>700KB): ideal subir links de Drive para no saturar la vista previa', 'info');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const isImg = file.type.startsWith('image/');
-        const isVid = file.type.startsWith('video/');
-        state.references.unshift({
-          id: 'ref-' + Date.now(),
-          title: file.name,
-          url: '',
-          category: isImg ? 'Estética/Color' : isVid ? 'Transición' : 'Guion',
-          clientId: '',
-          notes: `Archivo subido (${Math.round(file.size / 1024)} KB)`,
-          fileType: isImg ? 'image' : isVid ? 'video' : 'file',
-          fileData: file.size <= 700 * 1024 ? reader.result : ''
-        });
-        persistState(false);
-        updateBadges();
-        renderReferences();
-        showToast(`"${file.name}" cargado en el banco`, 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Drag & drop en la dropzone
-    const dz = document.getElementById('ref-dropzone');
-    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => {
-      e.preventDefault();
-      dz.classList.add('dropzone-active');
-    }));
-    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => {
-      e.preventDefault();
-      dz.classList.remove('dropzone-active');
-    }));
-    dz.addEventListener('drop', e => {
-      const file = e.dataTransfer?.files?.[0];
-      if (file) processUploadedFile(file);
-    });
-
-    window.deleteRef = function(id) {
-      state.references = state.references.filter(r => r.id !== id);
-      persistState(false);
-      updateBadges();
-      renderReferences();
-      showToast('Referencia eliminada', 'info');
-    };
-
-    // =========================================
-    // COMPARTIR CON EL EQUIPO
-    // =========================================
-    window.openShareModal = function() {
-      document.getElementById('share-link-input').value = window.location.href;
-      openModal('modal-share');
-    };
-
-    window.copyShareLink = function() {
-      const input = document.getElementById('share-link-input');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Enlace copiado para compartir con el equipo', 'success');
-      } catch {
-        showToast('Seleccioná y copiá el enlace manualmente', 'info');
-      }
-    };
-
-    // Iniciar app
-    initStorage();
-  </script>
+  <script src="./config.js"></script>
+  <script src="./sync.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
